@@ -27,7 +27,7 @@ internal sealed class AuthentikProvider : IRealIdentityProvider
     // Authentik publishes no immutable minor tags on ghcr beyond "stable"; the real-idp
     // job is separate so an upstream change here does not read as a plugin regression.
     private static readonly string Image =
-        TestImages.Resolve("E2E_AUTHENTIK_IMAGE", "ghcr.io/goauthentik/server:2026.8.4");
+        TestImages.Resolve("E2E_AUTHENTIK_IMAGE", "ghcr.io/goauthentik/server:2026.11.0");
 
     /// <summary>
     /// Also typed into the form by the demo recording, so it is internal rather than
@@ -109,8 +109,8 @@ internal sealed class AuthentikProvider : IRealIdentityProvider
         await postgres.StartAsync();
         await redis.StartAsync();
 
-        var server = Authentik("server").WithNetwork(network).WithNetworkAliases("authentik-server").Build();
-        var worker = Authentik("worker").WithNetwork(network).Build();
+        var server = Authentik("server", baseUrl).WithNetwork(network).WithNetworkAliases("authentik-server").Build();
+        var worker = Authentik("worker", baseUrl).WithNetwork(network).Build();
         await server.StartAsync();
         await worker.StartAsync();
 
@@ -135,9 +135,12 @@ internal sealed class AuthentikProvider : IRealIdentityProvider
         await HostNetwork.SettleAsync();
         return provider;
 
-        static ContainerBuilder Authentik(string command) => new ContainerBuilder(Image)
+        static ContainerBuilder Authentik(string command, string baseUrl) => new ContainerBuilder(Image)
             .WithCommand(command)
             .WithEnvironment("AUTHENTIK_SECRET_KEY", "e2e-secret-key-not-used-anywhere-else")
+            // Required since 2026.11: without it an automated install never starts, and the
+            // proxy in front answers 502 until the wait gives up. Older versions ignore it.
+            .WithEnvironment("AUTHENTIK_WEB__BASE_URL", baseUrl)
             .WithEnvironment("AUTHENTIK_REDIS__HOST", "redis")
             .WithEnvironment("AUTHENTIK_POSTGRESQL__HOST", "postgresql")
             .WithEnvironment("AUTHENTIK_POSTGRESQL__NAME", "authentik")
