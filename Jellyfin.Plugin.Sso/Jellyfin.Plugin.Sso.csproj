@@ -23,6 +23,9 @@
     <!-- ID token validation -->
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0" />
     <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.23.0" />
+    <!-- Named only to lift it: Microsoft.IdentityModel.Tokens still asks for 10.0.2, which
+         has CVE-2026-128145. Drop this line once it asks for 10.0.16 or newer itself. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>
