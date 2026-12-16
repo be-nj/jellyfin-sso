@@ -36,21 +36,23 @@ Connect, which this plugin can complete:
 
 1. Enable Quick Connect: Dashboard → **General → Quick Connect**.
 2. In the app, choose *Quick Connect* and note the code.
-3. On a phone or laptop, open
-   `https://<your-jellyfin>/sso/oidc/start/qc?code=<the-code>` and sign in at your
-   provider. Check the code on the approval page and explicitly approve your device.
-   Only then does the app sign in. With several providers this asks which one first,
-   carrying the code along.
+3. On a phone or laptop, open `https://<your-jellyfin>/sso/oidc/start/qc` and sign in at
+   your provider. The approval page asks for the code; type the one your device shows.
+   Only then does the app sign in. With several providers this asks which one first.
 
 Afterwards the app holds a normal Jellyfin session — once per device, not per evening,
 and no password is ever typed into a television.
 
-With **Type the Quick Connect code in** switched on, step 3 is
-`https://<your-jellyfin>/sso/oidc/start/qc` without a code, and the approval page asks for
-the code instead of showing one. A code in a link is ignored then, so a link somebody else
-sent cannot carry their device's code into your approval with a single click. A mistyped
-code can be typed again, three times at most for one sign-in. What the setting does not
-do: stop somebody who is sent a code together with the link and types it in.
+That is **Type the Quick Connect code in**, which is on by default. A code in a link is
+ignored, so a link somebody else sent cannot carry their device's code into your approval
+with a single click. A mistyped code can be typed again, three times at most for one
+sign-in. What the setting does not do: stop somebody who is sent a code together with the
+link and types it in.
+
+With the setting switched off, step 3 is
+`https://<your-jellyfin>/sso/oidc/start/qc?code=<the-code>`: the approval page shows the
+code from the link and approves it with one click, carrying it through the provider picker
+too. Server configurations saved before the default changed keep the value they had.
 
 Where step 2 is, app by app, because it is not always where you would look:
 

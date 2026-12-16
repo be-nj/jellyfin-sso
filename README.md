@@ -112,7 +112,9 @@ checking. [The full list, and what each check did](docs/clients.md).
 *Quick Connect* is the whole answer for native apps, and it is less of a compromise than
 it sounds: the login happens on a device with a keyboard and a password manager, once per
 device, and no password is ever typed into a television.
-`https://<your-jellyfin>/sso/oidc/start/qc?code=<the-code>` is the address that does it.
+`https://<your-jellyfin>/sso/oidc/start/qc` is the address that does it, and the
+approval page asks for the code the device shows. (With *Type the Quick Connect code in*
+turned off, `…/qc?code=<the-code>` carries it instead.)
 The page it ends on shows the code again and asks before it lets the device in, because
 a link carrying somebody else's code would otherwise sign them in as you.
 
