@@ -54,6 +54,15 @@ internal sealed class SsoAddress
     internal bool PublicAddressInvalid { get; private init; }
 
     /// <summary>
+    /// Whether no public address is configured, so that everything here came from the
+    /// request: its <c>Host</c> and its <c>X-Forwarded-*</c> headers, which whoever sends
+    /// the request writes. Good enough for a page served back to that same sender; not for
+    /// a redirect URI, which ends up in somebody else's browser. A flow refuses to start
+    /// instead; see <see cref="Controllers.SsoFlowController"/>.
+    /// </summary>
+    internal bool PublicAddressMissing { get; private init; }
+
+    /// <summary>
     /// The sub-path this server is published under, "" when it is at the root. Every link
     /// and fetch in the served pages is absolute, so each one has to carry it.
     /// </summary>
@@ -84,7 +93,7 @@ internal sealed class SsoAddress
         var seen = Seen(request);
         if (string.IsNullOrWhiteSpace(publicAddress))
         {
-            return seen;
+            return new SsoAddress(seen.BasePath, seen.BaseUri) { PublicAddressMissing = true };
         }
 
         return Configured(publicAddress) is { } configured

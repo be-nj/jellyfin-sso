@@ -134,6 +134,9 @@ public sealed class SsoStartController : SsoFlowController
     private async Task<IActionResult> StartAtProviderAsync(
         ProviderConfig provider, CancellationToken ct, string? quickConnectCode = null)
     {
+        if (RefuseWithoutPublicAddress(_logger) is { } refused)
+            return refused;
+
         try
         {
             return Redirect(

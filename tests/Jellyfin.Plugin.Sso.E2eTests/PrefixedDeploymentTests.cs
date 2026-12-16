@@ -39,6 +39,9 @@ public sealed class PrefixedDeploymentTests : IAsyncLifetime
         _proxy = await PrefixedProxy.StartAsync(
             _env.Certificate, _env.WorkDirectory, new Uri(_env.BaseUrl).Port);
 
+        // The address an operator behind this proxy would enter: no login starts without one.
+        await _env.PatchConfigAsync(config => config["PublicAddress"] = _proxy.BaseUrl);
+
         // The provider refuses a redirect URI it has not been told about, as a real one
         // does — and through the proxy the plugin computes a different one than the
         // harness's own prefixed walk does, because the address comes from the proxy's

@@ -176,7 +176,7 @@ public sealed class ConfigPageTests : IAsyncLifetime
         await page.ClickAsync("#Save");
 
         await Assertions.Expect(page.GetByText("is not a public address")).ToBeVisibleAsync();
-        Assert.Equal(string.Empty, (await _env.PluginConfigAsync())["PublicAddress"]!.GetValue<string>());
+        Assert.Equal(_env.BaseUrl, (await _env.PluginConfigAsync())["PublicAddress"]!.GetValue<string>());
     }
 
     [Fact]

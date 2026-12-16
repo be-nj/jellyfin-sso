@@ -1,6 +1,12 @@
 using Jellyfin.Plugin.Sso.Configuration;
+using Jellyfin.Plugin.Sso.Controllers;
+using Jellyfin.Plugin.Sso.Oidc;
 using Jellyfin.Plugin.Sso.Web;
+using MediaBrowser.Controller.QuickConnect;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging.Abstractions;
+using NSubstitute;
 
 namespace Jellyfin.Plugin.Sso.Tests;
 
@@ -214,4 +220,54 @@ public sealed class PublicAddressTests
     [InlineData("https://jellyfin.example.com/jellyfin")]
     public void The_save_takes_an_empty_one_and_a_real_one(string address)
         => Assert.Null(ConfigurationRules.Problem(new PluginConfiguration { PublicAddress = address }));
+
+    // ─── Without a public address ─────────────────────────────────────────────
+
+    [Fact]
+    public void Without_a_public_address_the_address_is_marked_as_taken_from_the_request()
+    {
+        Assert.True(SsoAddress.For(Request("jellyfin.example.com"), "  ").PublicAddressMissing);
+        Assert.False(SsoAddress.For(Request("jellyfin.example.com"), Public).PublicAddressMissing);
+        Assert.False(SsoAddress.For(Request("jellyfin.example.com"), "jellyfin.example.com").PublicAddressMissing);
+    }
+
+    /// <summary>
+    /// The attack the setting is for: a login started with a forged host, whose authorize
+    /// URL is then handed to somebody else. Without a public address there is nothing but
+    /// the request to build the redirect URI from, so the login does not start — before a
+    /// cookie is set and before the provider is asked for anything.
+    /// </summary>
+    [Fact]
+    public async Task Without_a_public_address_a_login_does_not_start()
+    {
+        using var harness = new PluginHarness();
+        harness.Configuration.Providers.Add(new ProviderConfig
+        {
+            Id = "authentik",
+            Name = "Authentik",
+            Enabled = true,
+            Authority = "https://idp.invalid",
+            ClientId = "jellyfin",
+        });
+        using var oidc = new OidcClientFactory(NullLogger<OidcClientFactory>.Instance);
+        var logger = new RecordingLogger<SsoStartController>();
+        var controller = new SsoStartController(
+            new PendingStateStore(NullLogger<PendingStateStore>.Instance),
+            oidc,
+            Substitute.For<IQuickConnect>(),
+            logger)
+        {
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
+        };
+        controller.Request.Scheme = "https";
+        controller.Request.Host = new HostString("attacker.example");
+        controller.Request.Headers["X-Forwarded-Host"] = "attacker.example";
+
+        var result = Assert.IsType<ContentResult>(await controller.Start("authentik", default));
+
+        Assert.Equal(StatusCodes.Status500InternalServerError, result.StatusCode);
+        Assert.Contains("Public address", result.Content, StringComparison.Ordinal);
+        Assert.False(controller.Response.Headers.ContainsKey("Set-Cookie"));
+        Assert.Contains(logger.Warnings, line => line.Contains("public address", StringComparison.Ordinal));
+    }
 }

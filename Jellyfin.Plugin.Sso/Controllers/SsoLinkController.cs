@@ -80,6 +80,9 @@ public sealed class SsoLinkController : SsoFlowController
         if (config.Links.Any(l => l.ProviderId == provider.Id && l.JellyfinUserId == userId))
             return Conflict("This account is already linked for that provider.");
 
+        if (RefuseWithoutPublicAddress(_logger) is { } refused)
+            return refused;
+
         string authorizeUrl;
         try
         {
