@@ -53,8 +53,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>
     /// The address people open Jellyfin at, with its sub-path if it has one. When set, the
     /// redirect URI, the cookies and the links are built from it alone, and a flow opened
-    /// at another address is sent here before it starts; when empty, they are built from
-    /// the request and its forwarded headers, which whoever sends the request controls.
+    /// at another address is sent here before it starts. Required for a login or a link to
+    /// start: without it the redirect URI could only come from the request and its
+    /// forwarded headers, which whoever sends the request controls.
     /// </summary>
     public string PublicAddress { get; set; } = string.Empty;
 

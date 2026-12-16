@@ -2,6 +2,8 @@ using Duende.IdentityModel.Client;
 using Jellyfin.Plugin.Sso.Configuration;
 using Jellyfin.Plugin.Sso.Oidc;
 using Jellyfin.Plugin.Sso.Web;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.Sso.Controllers;
 
@@ -25,11 +27,42 @@ public abstract class SsoFlowController : SsoControllerBase
 
     private protected OidcClientFactory Oidc { get; }
 
+    /// <summary>What a flow answers when there is no usable public address.</summary>
+    private protected const string NoPublicAddressMessage =
+        "Single sign-on is not set up completely: an administrator has to enter the address "
+        + "people open Jellyfin at under Public address in the SSO settings. No login can "
+        + "start until then.";
+
+    /// <summary>
+    /// The refusal when a flow would have to build its redirect URI from the request, or
+    /// null when it may start.
+    ///
+    /// The redirect URI is where the provider delivers the code. Without a public address
+    /// it can only come from the request's <c>Host</c> and <c>X-Forwarded-*</c> headers,
+    /// which whoever sends the request writes: a login started with a forged host hands a
+    /// victim an authorize URL that asks the provider to send their code to that host. A
+    /// provider that matches redirect URIs exactly refuses it, one with a wildcard or a
+    /// lenient match does not, and nothing on this side could tell the two apart. So no
+    /// address, no login.
+    /// </summary>
+    private protected IActionResult? RefuseWithoutPublicAddress(ILogger logger)
+    {
+        if (!At.PublicAddressMissing && !At.PublicAddressInvalid)
+            return null;
+
+        logger.LogWarning(
+            "SSO: refused to start a login because no valid public address is configured. "
+            + "Set Public address in the plugin settings to the address people open Jellyfin at.");
+        return PlainText.ServerError(NoPublicAddressMessage);
+    }
+
     /// <summary>
     /// Issues the state for a new flow and builds the provider's authorize URL for it.
     /// Throws <see cref="PendingStateStore.TooManyPendingLoginsException"/> when the store
     /// is full, and <see cref="InvalidOperationException"/> when the provider cannot be
-    /// reached or is configured wrongly.
+    /// reached or is configured wrongly — or when there is no public address to build the
+    /// redirect URI from, which callers check first with
+    /// <see cref="RefuseWithoutPublicAddress"/>.
     /// </summary>
     private protected async Task<string> AuthorizeUrlAsync(
         ProviderConfig provider,
@@ -37,6 +70,10 @@ public abstract class SsoFlowController : SsoControllerBase
         string? quickConnectCode = null,
         Guid? linkUserId = null)
     {
+        // Never from the request's headers; see RefuseWithoutPublicAddress.
+        if (At.PublicAddressMissing || At.PublicAddressInvalid)
+            throw new InvalidOperationException(NoPublicAddressMessage);
+
         var redirectUri = At.CallbackUri(provider.Id);
 
         // The state travels through the provider and back, so it is not proof of who

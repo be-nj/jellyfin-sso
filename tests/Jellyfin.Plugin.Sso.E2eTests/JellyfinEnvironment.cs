@@ -194,6 +194,9 @@ public sealed class JellyfinEnvironment : IAsyncLifetime
             // suite signs in far more often per minute than a household does. The limit
             // is switched off here and turned on by the test that is about it.
             ["LoginRequestsPerMinute"] = 0,
+            // No login starts without one. The address the suite reaches the server at;
+            // a test that drives it from elsewhere — a sub-path, another name — sets its own.
+            ["PublicAddress"] = BaseUrl,
         };
 
         var save = await _admin.PostAsJsonAsync("/sso/admin/config", config);

@@ -476,6 +476,10 @@ public sealed class SsoLoginTests : IAsyncLifetime
             new FakeUser("sub-planted", "planteduser", ["media"]), client);
         Assert.True(login.Succeeded, login.Body);
 
+        // The callback reads the scheme from the request only without a public address,
+        // which a login needs to start but a callback does not.
+        await _env.PatchConfigAsync(config => config["PublicAddress"] = string.Empty);
+
         // Any callback the deployment now sees as HTTPS must look for the prefixed name,
         // find nothing, and refuse — whatever bare cookie the caller presents.
         using var request = new HttpRequestMessage(
@@ -546,6 +550,7 @@ public sealed class SsoLoginTests : IAsyncLifetime
     public async Task A_login_works_behind_a_sub_path()
     {
         _env.RegisterPrefixedRedirectUris("/jellyfin");
+        await _env.PatchConfigAsync(config => config["PublicAddress"] = _env.BaseUrl + "/jellyfin");
 
         var login = await _env.StartWebLoginAsync(
             new FakeUser("sub-prefixed", "prefixeduser", ["media"]),
@@ -568,6 +573,7 @@ public sealed class SsoLoginTests : IAsyncLifetime
     public async Task A_redirect_uri_the_provider_does_not_know_is_refused()
     {
         var refusedBefore = _env.Idp.UnregisteredRedirectsRefused;
+        await _env.PatchConfigAsync(config => config["PublicAddress"] = _env.BaseUrl + "/not-registered");
 
         var login = await _env.StartWebLoginAsync(
             new FakeUser("sub-unregistered", "unregistereduser", ["media"]),

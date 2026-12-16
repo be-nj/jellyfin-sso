@@ -6,10 +6,10 @@ namespace Jellyfin.Plugin.Sso.E2eTests;
 
 /// <summary>
 /// The public address on a real server. Without it the redirect URI a provider is given
-/// comes from the request's headers, which whoever sends the request writes; a provider
-/// that accepts a redirect URI on any host then delivers the code wherever the header
-/// said. With it the header decides nothing, and a login opened at another address is
-/// taken to the public one before it starts.
+/// could only come from the request's headers, which whoever sends the request writes; a
+/// provider that accepts a redirect URI on any host would then deliver the code wherever
+/// the header said, so no login starts. With it the header decides nothing, and a login
+/// opened at another address is taken to the public one before it starts.
 /// </summary>
 [Collection(JellyfinCollection.Name)]
 public sealed class PublicAddressTests : IAsyncLifetime
@@ -23,7 +23,7 @@ public sealed class PublicAddressTests : IAsyncLifetime
 
     public Task InitializeAsync() => _env.ResetAsync();
 
-    public Task DisposeAsync() => _env.PatchConfigAsync(config => config["PublicAddress"] = string.Empty);
+    public Task DisposeAsync() => _env.PatchConfigAsync(config => config["PublicAddress"] = _env.BaseUrl);
 
     private Task SetAsync(string address) => _env.PatchConfigAsync(config => config["PublicAddress"] = address);
 
@@ -46,19 +46,23 @@ public sealed class PublicAddressTests : IAsyncLifetime
         => System.Web.HttpUtility.ParseQueryString(response.Headers.Location!.Query)["redirect_uri"]!;
 
     /// <summary>
-    /// What the setting is for, shown first without it: the forged host is in the
-    /// redirect URI the provider is handed. This is the state of things #302 describes,
-    /// and it stays the state of a server that leaves the field empty.
+    /// What the setting is for, shown first without it: the forged host would be in the
+    /// redirect URI the provider is handed, which is the state of things #302 describes.
+    /// So without it no login starts at all, forged or not, and the answer says what an
+    /// administrator has to set.
     /// </summary>
-    [Fact]
-    public async Task Without_a_public_address_a_forged_host_is_what_the_provider_is_given()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Without_a_public_address_no_login_starts(bool forged)
     {
-        using var response = await StartAsync("/sso/oidc/start", forged: true);
+        await SetAsync(string.Empty);
 
-        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal(
-            $"https://attacker.example/evil/sso/oidc/callback/{JellyfinEnvironment.ProviderId}",
-            RedirectUri(response));
+        using var response = await StartAsync("/sso/oidc/start", forged);
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Null(response.Headers.Location);
+        Assert.Contains("Public address", await response.Content.ReadAsStringAsync());
     }
 
     [Fact]
@@ -166,7 +170,7 @@ public sealed class PublicAddressTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.BadRequest, result.Status);
         Assert.Contains("is not a public address", result.Body);
-        Assert.Equal(string.Empty, (await _env.PluginConfigAsync())["PublicAddress"]!.GetValue<string>());
+        Assert.Equal(_env.BaseUrl, (await _env.PluginConfigAsync())["PublicAddress"]!.GetValue<string>());
     }
 
     [Fact]

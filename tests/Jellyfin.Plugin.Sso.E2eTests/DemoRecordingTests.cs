@@ -78,6 +78,7 @@ public sealed class DemoRecordingTests : IAsyncLifetime
 
         await _env.PatchConfigAsync(config =>
         {
+            config["PublicAddress"] = ServerBaseUrl();
             config["Providers"] = new JsonArray
             {
                 new JsonObject

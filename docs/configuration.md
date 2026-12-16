@@ -303,12 +303,12 @@ clients for everything else.
 *Public address* (on the provider tab) is the address people open Jellyfin at, with its
 sub-path if it has one: `https://jellyfin.example.com`, or `https://example.com/jellyfin`.
 
-**Empty**, the redirect URI the provider is given is built from each request's `Host` and
-`X-Forwarded-Host`, `-Proto` and `-Prefix` headers, which the plugin reads from whoever
-sent the request. That is safe while the provider accepts only the exact redirect URI you
-registered. Where it accepts a pattern — a wildcard host, a regular expression — a forged
-header has the login's code sent to another host, and whoever receives it can finish the
-login as the person who signed in.
+**Required.** While it is empty no SSO login or link starts, and the login button answers
+that an administrator has to set it. The only other source for the redirect URI would be
+each request's `Host` and `X-Forwarded-Host`, `-Proto` and `-Prefix` headers, which
+whoever sent the request writes. Where the provider accepts a pattern — a wildcard host, a
+regular expression — a forged header would have the login's code sent to another host, and
+whoever receives it could finish the login as the person who signed in.
 
 **Set**, the redirect URI, the cookies and the links in the plugin's pages are built from
 this address and nothing else, and the provider card shows the redirect URI built from it.
@@ -321,9 +321,8 @@ Two things follow, and both are worth knowing before you set it:
 - **The value has to be this server.** A wrong address sends every SSO login somewhere
   else. Password login does not depend on it, so that is the way back in to correct it.
 
-Set it when the server has one address everybody can use, and always when the provider's
-redirect URI is a pattern. Leave it empty when people reach the server under several
-addresses and none of them works for all.
+Use the one address everybody can reach the server at. Where people reach it under several
+addresses, SSO works at this one; the others still take a password.
 
 ## Safety
 

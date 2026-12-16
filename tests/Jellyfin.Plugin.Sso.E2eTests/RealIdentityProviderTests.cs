@@ -71,6 +71,10 @@ public abstract class RealIdentityProviderTests : IAsyncLifetime
         // the file it is in.
         await _idp.PrepareServerAsync(_env);
 
+        // The address the browser opens the server at, which is what the provider has
+        // registered: the harness's own, or a name of the provider's choosing.
+        await _env.PatchConfigAsync(config => config["PublicAddress"] = _idp.ServerBaseUrl ?? _env.BaseUrl);
+
         // Replace the fake provider so the login goes to the real one without a picker.
         await _env.PatchConfigAsync(config => config["Providers"] = new JsonArray
         {

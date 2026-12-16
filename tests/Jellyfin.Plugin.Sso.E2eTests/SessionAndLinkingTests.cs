@@ -430,7 +430,11 @@ public sealed class SessionAndLinkingTests : IAsyncLifetime
     [Fact]
     public async Task The_return_path_carries_the_sub_path_once()
     {
-        await _env.PatchConfigAsync(config => config["SignOutOfIdentityProvider"] = true);
+        await _env.PatchConfigAsync(config =>
+        {
+            config["SignOutOfIdentityProvider"] = true;
+            config["PublicAddress"] = _env.BaseUrl + "/jellyfin";
+        });
 
         using var client = JellyfinEnvironment.TrustingClient(followRedirects: false);
         using var request = new HttpRequestMessage(HttpMethod.Get, $"{_env.BaseUrl}/sso/oidc/logout");
