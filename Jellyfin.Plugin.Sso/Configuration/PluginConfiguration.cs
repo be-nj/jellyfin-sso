@@ -117,8 +117,12 @@ public class PluginConfiguration : BasePluginConfiguration
     /// taking it from the link. A link can carry the code of somebody else's device, and
     /// one click then approves it; typing makes the person read the code off a device
     /// first. Somebody who is told a code and types it is not stopped by this.
+    ///
+    /// On by default: approving a code from a link is one click on a page of the real
+    /// server after a real sign-in, which is exactly what a phishing link needs. A server
+    /// that saved its configuration before this default changed keeps its saved value.
     /// </summary>
-    public bool TypeQuickConnectCode { get; set; }
+    public bool TypeQuickConnectCode { get; set; } = true;
 
     /// <summary>
     /// Whether a profile picture may be fetched from an address that is not public and not

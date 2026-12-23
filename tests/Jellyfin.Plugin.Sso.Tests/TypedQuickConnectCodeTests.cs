@@ -1,3 +1,4 @@
+using Jellyfin.Plugin.Sso.Configuration;
 using Jellyfin.Plugin.Sso.Controllers;
 
 namespace Jellyfin.Plugin.Sso.Tests;
@@ -8,6 +9,14 @@ namespace Jellyfin.Plugin.Sso.Tests;
 /// </summary>
 public sealed class TypedQuickConnectCodeTests
 {
+    /// <summary>
+    /// A code from a link is one click away from letting somebody else's device in, so a
+    /// new server asks for the code unless an administrator says otherwise.
+    /// </summary>
+    [Fact]
+    public void A_new_configuration_asks_for_the_code()
+        => Assert.True(new PluginConfiguration().TypeQuickConnectCode);
+
     [Theory]
     [InlineData("123456", "123456")]
     [InlineData(" 123456 ", "123456")]

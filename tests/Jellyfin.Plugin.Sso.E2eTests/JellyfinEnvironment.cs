@@ -190,6 +190,9 @@ public sealed class JellyfinEnvironment : IAsyncLifetime
             // SeenGroups is a suggestion list and is writable, so this does clear it.
             ["Links"] = new JsonArray(),
             ["SeenGroups"] = new JsonArray(),
+            // Most Quick Connect walks here carry the code in the link, which is what the
+            // default of asking for it switches off. The tests about typing turn it on.
+            ["TypeQuickConnectCode"] = false,
             // Every test in this suite reaches the server from the same address, and a
             // suite signs in far more often per minute than a household does. The limit
             // is switched off here and turned on by the test that is about it.

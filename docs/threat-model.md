@@ -142,7 +142,8 @@ its signature is checked, and the group names that arrive with it.
   Connect code in* closes that — a code in a link is then ignored and the page asks for
   the one on the device, three tries for one sign-in
   (`With_the_code_typed_in_a_code_from_the_link_is_neither_shown_nor_approved`,
-  `The_third_wrong_code_ends_the_approval`). It is off by default, and it does not help
+  `The_third_wrong_code_ends_the_approval`, `A_new_configuration_asks_for_the_code`). It is
+  on by default (a configuration saved before that keeps its value), and it does not help
   against somebody who is sent a code with the link and types it in: that is the same
   trick Jellyfin's own Quick Connect page is open to.
 - **The limit counts addresses, not people.** Everyone behind one router is one caller,
