@@ -8,7 +8,7 @@ caveats worth reading before you start — the first of them decides whether it 
 for you at all.
 
 This guide was written against **v5.2.0**, with a login walked end to end. It is not one
-of the three providers CI runs on every change; see [what is tested](#what-is-tested).
+of the four providers CI runs on every change; see [what is tested](#what-is-tested).
 
 ## Before you start: groups
 
@@ -34,7 +34,7 @@ Two ways out, depending on which one you already have:
   mapping named after a person grants that person their libraries. It works, it is tested,
   and it does not scale: one mapping per account, by hand, every time somebody joins.
 
-If neither fits, use one of the three providers this plugin is tested against.
+If neither fits, use one of the four providers this plugin is tested against.
 
 ## Tinyauth
 

@@ -6,12 +6,12 @@ Google works as a provider for this plugin, and it is unlike the others in two w
 decide how you set it up. Read those first.
 
 This guide was written against one login walked end to end by hand, on 16 November 2026,
-with a personal Google account. It is not one of the three providers CI runs on every
+with a personal Google account. It is not one of the four providers CI runs on every
 change; see [what is tested](#what-is-tested). It needs plugin **1.12.22** or newer.
 
 ## Before you start
 
-**Google lets in whoever it knows.** Authentik, Keycloak and Authelia can be told which of
+**Google lets in whoever it knows.** Authentik, Keycloak, Authelia and Pocket ID can be told which of
 their users may use Jellyfin. Google cannot be told that per person; what it offers is the
 audience of the OAuth client:
 

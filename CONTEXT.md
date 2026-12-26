@@ -7,7 +7,7 @@ configurable by an admin in a dashboard UI.
 ## Language
 
 **IdP** (Identity Provider):
-The external OIDC/OAuth2 server that authenticates the user. Automated provider tests cover Authentik, Keycloak and Authelia.
+The external OIDC/OAuth2 server that authenticates the user. Automated provider tests cover Authentik, Keycloak, Authelia and Pocket ID.
 _Avoid_: "SSO server", "OAuth server".
 
 **Session Bridge**:

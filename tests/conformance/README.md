@@ -11,7 +11,7 @@ The [rerun in November's code and security review](../../docs/reviews/2026-11-10
 records the latest run and the driver corrections described below.
 
 Run by hand, not in CI. It needs two container stacks; allow about an hour for all plans.
-The separate real-provider tier for Authentik, Keycloak and Authelia runs in the Tests
+The separate real-provider tier for Authentik, Keycloak, Authelia and Pocket ID runs in the Tests
 workflow on code changes; it is not the same check as this conformance tier.
 
 ## What it needs
