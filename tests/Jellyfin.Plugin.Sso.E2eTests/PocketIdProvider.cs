@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 using DotNet.Testcontainers.Builders;
@@ -110,9 +111,12 @@ internal sealed class PocketIdProvider : IRealIdentityProvider
             .WithEnvironment("ICON_LIBRARY_URL", "disabled")
             .WithEnvironment("FIDO_MDS_URL", "disabled")
             .WithEnvironment("FIDO_CMDS_URL", "disabled")
+            // Pocket ID's /healthz answers 204 No Content; Testcontainers treats only 200 as
+            // success unless the accepted status is stated.
             .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(r => r
                 .ForPort(1411)
-                .ForPath("/healthz")))
+                .ForPath("/healthz")
+                .ForStatusCode(HttpStatusCode.NoContent)))
             .Build();
 
         await pocketId.StartAsync();
