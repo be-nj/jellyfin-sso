@@ -221,8 +221,8 @@ jobs:
             exit 1
           fi
 
-  # Real identity providers in containers: slower, and separate so a Keycloak or Authelia
-  # release breaking its own container image does not look like a plugin regression.
+  # Real identity providers in containers: slower, and separate so a Keycloak, Authelia or
+  # Pocket ID release breaking its own container image does not look like a plugin regression.
   real-idp:
     needs: changes
     if: always()
@@ -242,7 +242,7 @@ jobs:
           # bytes for a release.
           global-json-file: global.json
 
-      - name: Run the suite against Authentik, Keycloak and Authelia
+      - name: Run the suite against Authentik, Keycloak, Authelia and Pocket ID
         if: needs.changes.outputs.code != 'false'
         run: >
           dotnet test tests/Jellyfin.Plugin.Sso.E2eTests -c Release --logger trx

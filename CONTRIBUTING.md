@@ -113,15 +113,21 @@ report; they skip their own expensive steps. Anything that cannot be read as a c
 a force push, a new branch, a filter that fell over — counts as code and runs everything.
 
 Every one of those runs pins its containers — the Jellyfin tag follows the pinned
-`Jellyfin.Controller`, and the three providers are pinned next to the `TestImages.Resolve`
+`Jellyfin.Controller`, and the four providers are pinned next to the `TestImages.Resolve`
 calls that name them. That is on purpose: a provider shipping a breaking release on a
 Tuesday must not turn that week's pull requests into a mystery. The price is that the
 suite only proves the plugin worked with the versions it was written against.
 
+Pocket ID's login is a passkey by default; the test signs in through its real login-code
+page using a one-time access token created through the admin API. That keeps the real
+discovery document, PKCE exchange, groups claim and session cookie in the test while
+leaving WebAuthn emulation to Pocket ID's own suite.
+
 So the pins are lifted once a week. The `Upstream` workflow runs the same tests against
-the newest Jellyfin image and the newest Authentik, Keycloak and Authelia, on Monday at
-05:00 UTC and on demand, and nothing in it is a required check. "Newest" is each
-project's own moving tag — `latest` — for Jellyfin, Keycloak and Authelia. authentik has
+the newest Jellyfin image and the newest Authentik, Keycloak, Authelia and Pocket ID, on
+Monday at 05:00 UTC and on demand, and nothing in it is a required check. "Newest" is each
+project's own moving tag — `latest` — for Jellyfin, Keycloak, Authelia and Pocket ID.
+authentik has
 none that can be used: `ghcr.io/goauthentik/server` publishes no `latest`, and its
 `stable` was last built in February 2022, so the run asks the GitHub releases API for
 authentik's newest version and pins that. All four images are pulled before the tests

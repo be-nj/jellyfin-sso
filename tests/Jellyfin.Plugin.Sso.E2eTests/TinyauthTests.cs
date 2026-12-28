@@ -6,7 +6,7 @@ namespace Jellyfin.Plugin.Sso.E2eTests;
 /// <summary>
 /// Tinyauth, which is not in the CI tiers.
 ///
-/// The three providers the suite runs on every change are the ones the plugin promises to
+/// The four providers the suite runs on every change are the ones the plugin promises to
 /// work with. Tinyauth is a guide, not a promise: it is young, it says itself that it
 /// implements only the Core and Discovery parts of OpenID Connect, and the one thing this
 /// plugin needs most — groups — is the thing its local accounts do not have. Running it on

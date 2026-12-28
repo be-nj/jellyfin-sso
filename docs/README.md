@@ -6,9 +6,9 @@ The [README](../README.md) installs the plugin and walks the setup. The detail i
 
 - [Requirements and versions](requirements.md) — which build fits which Jellyfin,
   addresses, reachability
-- [Authentik](authentik.md) · [Keycloak](keycloak.md) · [Authelia](authelia.md) — the work
+- [Authentik](authentik.md) · [Keycloak](keycloak.md) · [Authelia](authelia.md) · [Pocket ID](pocket-id.md) — the work
   on the provider's side
-- [Tinyauth](tinyauth.md) — a fourth provider, guided but not in the test matrix, and what
+- [Tinyauth](tinyauth.md) — a fifth provider, guided but not in the test matrix, and what
   that costs
 - [Google](google.md) — a provider without groups that admits whoever it knows: the two
   switches that make it usable, from one login walked by hand

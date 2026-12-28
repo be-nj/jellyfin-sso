@@ -1,7 +1,7 @@
 name: Upstream
 
 # The same tests the pull requests run, against the newest Jellyfin and the newest
-# Authentik, Keycloak and Authelia, once a week.
+# Authentik, Keycloak, Authelia and Pocket ID, once a week.
 #
 # Every other run in this repository pins its containers, and should: a provider that
 # ships a breaking release on a Tuesday must not turn that week's pull requests into a
@@ -162,9 +162,9 @@ jobs:
           # the release workflow works around for the manifest.
           gh workflow run test.yml --ref "$branch"
 
-  # The three providers at their current release. Authentik is configured through its API
-  # and Keycloak through a realm import, so this also catches a provider changing the
-  # shape of its own configuration, not only the login flow.
+  # The four providers at their current release. Authentik and Pocket ID are configured
+  # through their APIs and Keycloak through a realm import, so this also catches a provider
+  # changing the shape of its own configuration, not only the login flow.
   providers:
     name: Newest providers
     runs-on: ubuntu-latest
@@ -200,12 +200,14 @@ jobs:
           "$AUTHENTIK_IMAGE"
           quay.io/keycloak/keycloak:latest
           ghcr.io/authelia/authelia:latest
+          docker.io/pocketid/pocket-id:latest
 
-      - name: Run the suite against the latest Authentik, Keycloak and Authelia
+      - name: Run the suite against the latest Authentik, Keycloak, Authelia and Pocket ID
         env:
           E2E_AUTHENTIK_IMAGE: ${{ steps.authentik.outputs.image }}
           E2E_KEYCLOAK_IMAGE: quay.io/keycloak/keycloak:latest
           E2E_AUTHELIA_IMAGE: ghcr.io/authelia/authelia:latest
+          E2E_POCKET_ID_IMAGE: docker.io/pocketid/pocket-id:latest
         run: >
           dotnet test tests/Jellyfin.Plugin.Sso.E2eTests -c Release --logger trx
           --filter "Category=RealIdp"

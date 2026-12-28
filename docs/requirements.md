@@ -62,8 +62,9 @@ a limit the caller resets at will.
 
 ## An identity provider you administer
 
-[Authentik](authentik.md), [Keycloak](keycloak.md) or [Authelia](authelia.md). Anything
-speaking OpenID Connect should work; those three are tested.
+[Authentik](authentik.md), [Keycloak](keycloak.md), [Authelia](authelia.md) or
+[Pocket ID](pocket-id.md). Anything speaking OpenID Connect should work; those four are
+tested.
 
 ## Jellyfin itself must reach that provider
 

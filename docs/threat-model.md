@@ -166,7 +166,7 @@ its signature is checked, and the group names that arrive with it.
 - 594 unit tests and 139 browser-driven end-to-end tests run on every push, against the
   oldest Jellyfin a build is offered to and the two newest released — and against every
   12.x there is once a week.
-- Every release signs in through real Authentik, Keycloak and Authelia containers.
+- Every release signs in through real Authentik, Keycloak, Authelia and Pocket ID containers.
 - CodeQL runs on every push, and Scorecard rates the repository from outside. Alerts that
   are dismissed carry the reason at the alert.
 - Mutation testing breaks the code on purpose — a `<` into a `<=`, a condition into its

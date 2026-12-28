@@ -20,8 +20,8 @@ groups decide who sees which libraries.**
 ---
 
 OpenID Connect single sign-on for Jellyfin — for households already running
-[Authentik](docs/authentik.md), [Keycloak](docs/keycloak.md) or
-[Authelia](docs/authelia.md).
+[Authentik](docs/authentik.md), [Keycloak](docs/keycloak.md),
+[Authelia](docs/authelia.md) or [Pocket ID](docs/pocket-id.md).
 
 - **Sign in through your provider.** Authorization code with PKCE. A public client
   stores no secret; a confidential one reads its secret from an environment variable or
@@ -72,11 +72,11 @@ only Markdown skips the heavy ones.
 | **966 unit tests** | Token validation, permissions, lockout guards, revocation races, account writes, markup, the served pages |
 | **247 end-to-end tests** | Throwaway Jellyfin container, an OIDC provider built for the suite, real browser — 34 of them check the harness's own reading of a browser console, of the host's network, of a failed image pull and of the browser's address, and need none of that |
 | **Every Jellyfin 12.x** | The same build against the oldest server the catalog offers it to and the two newest, on every pull request — and against every 12.x there is in the weekly run |
-| **16 real-provider logins** | Authentik, Keycloak and Authelia, through their own forms — including the misconfigurations their guides warn about |
+| **19 real-provider logins** | Authentik, Keycloak, Authelia and Pocket ID, through their own forms — including the misconfigurations their guides warn about |
 | **Mutation testing** | Weekly. Stryker breaks the code to see whether the tests notice: 69 % in the last run, floor 65 % — over the files the unit suite can reach, which is most of the plugin but not the controllers |
 | **CodeQL** | Every alert fixed, or dismissed with a written reason |
 | **OIDC conformance** | The OpenID Foundation suite, run by hand against a real server, the suite playing the provider: 36 modules of the login and back-channel logout plans ([the first run](docs/reviews/2026-11-06-oidc-conformance.md)), run again on 11 November with three cold-cache discovery checks ([the rerun](docs/reviews/2026-11-10-code-security-review.md#oidc-conformance-rerun)). By hand, so not on every change |
-| **Weekly upstream run** | The same tests again, against the newest Jellyfin and the newest Authentik, Keycloak and Authelia |
+| **Weekly upstream run** | The same tests again, against the newest Jellyfin and the newest Authentik, Keycloak, Authelia and Pocket ID |
 
 That provider is a provider, not a stub: discovery document, JWKS, authorization code
 with PKCE, token and userinfo endpoints, RSA-signed tokens, HTTPS with a certificate the
@@ -86,8 +86,8 @@ it is this repository's own code rather than somebody else's product, and it nev
 authenticates anybody. There is no login form and no user directory; `/authorize`
 redirects straight back with a code for whichever identity the test named, which is what
 keeps the end-to-end tests fast and deterministic. Logging in for real — a form, a password, a
-provider nobody here controls — is what the sixteen real-provider logins do, in containers
-running Authentik, Keycloak and Authelia. The clips above are those containers too.
+provider nobody here controls — is what the nineteen real-provider logins do, in containers
+running Authentik, Keycloak, Authelia and Pocket ID. The clips above are those containers too.
 
 The provider guides are the configuration those containers get. What the plugin trusts,
 and which test holds each claim: [threat model](docs/threat-model.md).
@@ -195,7 +195,7 @@ same way for each of the four, this one included.
 
 | | Since | Latest | ★ | Licence | Written by AI | Tests |
 |---|---|---|---:|---|---|---|
-| **This one** | 2026-09 | v1.12.26 · 2026-11 | 5 | MIT → GPLv3 | **204 of 246** commits | 966 + 267 |
+| **This one** | 2026-09 | v1.12.26 · 2026-11 | 5 | MIT → GPLv3 | **204 of 246** commits | 966 + 270 |
 | K0lin | 2026-06 | v5.1.1 · 2026-09 | 187 | GPL-3.0 | none from an AI | about 78 |
 | Ezeqielle | 2026-05 | v1.0.10 · 2026-09 | 40 | GPL-3.0 | 33 of 82 | 16 |
 | 9p4 | 2022-01 | v4.0.0.4 · archived | 1,448 | GPL-3.0 | none from an AI | none |
@@ -258,8 +258,9 @@ the suites hold. Only this one is mutation tested (69 %, floor 65, over the file
   and the documents under `docs/reviews/` were written by the model that wrote the code. Counting
   approving pull-request reviews would say little either way: 9p4 has none across 56,
   which measures push rights rather than reading.
-- **No SAML**, and only Authentik, Keycloak and Authelia are set up and tested. There is
-  a guide for [Tinyauth](docs/tinyauth.md) and one for [Google](docs/google.md) as well,
+- **No SAML**, and only Authentik, Keycloak, Authelia and Pocket ID are set up and tested.
+  There is a guide for [Tinyauth](docs/tinyauth.md) and one for [Google](docs/google.md)
+  as well,
   each written against a login walked by hand; neither is in the test matrix, and each
   page says what that costs.
 
@@ -307,8 +308,8 @@ Then **Plugins → Catalog → Authentication → SSO Authentication → Install
 
 ## Set it up
 
-Authentik as the example; [Keycloak](docs/keycloak.md) and [Authelia](docs/authelia.md)
-differ in steps 4 and 5. Half an hour the first time.
+Authentik as the example; [Keycloak](docs/keycloak.md), [Authelia](docs/authelia.md) and
+[Pocket ID](docs/pocket-id.md) differ in steps 4 and 5. Half an hour the first time.
 
 1. **Back up Jellyfin's config, server stopped** —
    [two commands](docs/recovery.md#backup-and-restore). A copy taken while it runs is not
@@ -324,7 +325,8 @@ differ in steps 4 and 5. Half an hour the first time.
    is built from it ([why](docs/requirements.md#one-address-for-jellyfin-used-everywhere)).
 4. **Create the application at your provider**, public client, with that redirect URI:
    [Authentik](docs/authentik.md) (needs a *Signing Key*), [Keycloak](docs/keycloak.md),
-   [Authelia](docs/authelia.md). Note the **Client ID** and the **issuer URL**.
+   [Authelia](docs/authelia.md), [Pocket ID](docs/pocket-id.md). Note the **Client ID**
+   and the **issuer URL**.
 5. **Finish the provider card**: issuer URL, client id, **Create an account at first
    login**, **Enabled**, **Save**. No restart
    ([every field](docs/configuration.md#providers)). A new provider creates no accounts
@@ -348,8 +350,8 @@ Errors: [Troubleshooting](docs/troubleshooting.md). Locked out:
 | | |
 |---|---|
 | [Requirements and versions](docs/requirements.md) | Which build fits which Jellyfin, addresses, reachability |
-| [Authentik](docs/authentik.md) · [Keycloak](docs/keycloak.md) · [Authelia](docs/authelia.md) | The work on the provider's side |
-| [Tinyauth](docs/tinyauth.md) | A fourth provider, guided but not in the test matrix |
+| [Authentik](docs/authentik.md) · [Keycloak](docs/keycloak.md) · [Authelia](docs/authelia.md) · [Pocket ID](docs/pocket-id.md) | The work on the provider's side |
+| [Tinyauth](docs/tinyauth.md) | A fifth provider, guided but not in the test matrix |
 | [Google](docs/google.md) | No groups, and it admits whoever it knows: how to use it anyway |
 | [Configuration reference](docs/configuration.md) | Every field on the plugin page |
 | [Linking accounts](docs/linking.md) | The IdP subject, manual and self-service linking |
